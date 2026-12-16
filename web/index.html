@@ -4,18 +4,109 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dumblang Playground</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+  </style>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap');
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.css">
+  <link rel="stylesheet" href="./index.css">
+  <script>
+    // Toggle via ?dev=1 or on localhost/127.0.0.1
+    const params = new URLSearchParams(window.location.search);
+    const isDevMode =
+      params.get("dev") === "1" ||
+      ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+    window.__DUMBLANG_DEV_MODE__ = isDevMode;
+
+    if (!isDevMode) {
+      const wasmScript = document.createElement("script");
+      wasmScript.src = "./dumblang.js";
+      wasmScript.defer = true;
+      document.head.appendChild(wasmScript);
+    }
+  </script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.js"></script>
   <script defer src="./dumblang.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
   <main>
-    <h1>Dumblang Playground</h1>
-    <label for="source">Program</label><br>
-    <textarea id="source" rows="8" cols="40" spellcheck="false">print 2 + 3</textarea>
-    <p><button id="run" type="button" disabled>Run</button></p>
-    <p id="status" role="status">Loading WebAssembly…</p>
-    <h2>Output</h2>
-    <pre id="output"></pre>
+    <div class="online-editor-header">
+      <div class="header-left">
+        <h2>dumblang</h2>
+        <button id="run" type="button" disabled><span class="material-symbols-outlined">play_circle</span>&nbsp;Run</button>
+        <button id="open-docs" type="button" aria-haspopup="dialog" aria-controls="language-docs">Docs</button>
+      </div>
+      <div class="header-right">
+        <span class="material-symbols-outlined">info</span>
+        <p id="status" role="status">Loading WebAssembly…</p>
+      </div>
+    </div>
+    <div class="editor-content">
+      <div class="editor-editor-content">
+        <textarea id="source" rows="8" cols="40" spellcheck="false">print 2 + 3</textarea>
+      </div>
+      <div class="editor-output-content">
+        <h2>Output</h2>
+        <pre id="output"></pre>
+      </div>
+    </div>
   </main>
+  <dialog id="language-docs" class="language-docs" aria-labelledby="language-docs-title">
+    <header class="docs-header">
+      <h2 id="language-docs-title">Dumblang language docs</h2>
+      <form method="dialog">
+        <button type="submit" autofocus>Close</button>
+      </form>
+    </header>
+    <div class="docs-content">
+      <section>
+        <h3>Printing and comments</h3>
+        <p>Write one statement per line. Use <code>print</code> with a number, an expression, or double-quoted text. Start a comment with <code>#</code> on its own line or after a statement.</p>
+        <pre><code>print "Hello, world!"
+print 2 + 3 # Prints 5</code></pre>
+      </section>
+      <section>
+        <h3>Variables</h3>
+        <p>Use <code>var</code> to assign a numeric value. Update a variable with <code>name = expression</code>.</p>
+        <pre><code>var score = 10
+score = score + 5
+print score</code></pre>
+      </section>
+      <section>
+        <h3>Expressions</h3>
+        <p>Separate operators and parentheses from neighboring tokens with spaces. The list starts with the highest precedence.</p>
+        <ol>
+          <li>Parentheses and unary minus</li>
+          <li><code>*</code>, <code>/</code>, <code>%</code> (remainder), and <code>^</code> (power)</li>
+          <li><code>+</code> and <code>-</code></li>
+          <li><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>==</code>, and <code>!=</code></li>
+        </ol>
+        <p>Binary operators at the same precedence are evaluated left to right. Comparisons produce <code>1</code> for true and <code>0</code> for false.</p>
+        <pre><code>print ( 2 + 3 ) ^ 2 # Prints 25</code></pre>
+      </section>
+      <section>
+        <h3>Conditionals</h3>
+        <p>An <code>if</code> runs its body when the expression is nonzero. Use <code>else</code> for the optional alternative and <code>end if</code> to close the block.</p>
+        <pre><code>var score = 15
+if score &gt;= 10
+  print "Passed"
+else
+  print "Try again"
+end if</code></pre>
+      </section>
+      <section>
+        <h3>Loops</h3>
+        <p>A <code>for</code> loop counts upward by one and includes the upper bound when it reaches it. Close the block with <code>end for</code>.</p>
+        <pre><code>for i = 1 to 3
+  print i
+end for</code></pre>
+      </section>
+    </div>
+  </dialog>
 </body>
 </html>

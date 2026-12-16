@@ -21,13 +21,13 @@ extern "C" {
         }
 
         const char* kind = isError ? "error" : "stdout";
-        std::string js =
+        string js =
             "if (typeof window !== 'undefined' && typeof window.onDumblangOutput === 'function') {"
             "  window.onDumblangOutput(\"" + escaped + "\", \"" + kind + "\");"
             "} else if (typeof Module !== 'undefined' && typeof Module.onDumblangOutput === 'function') {"
             "  Module.onDumblangOutput(\"" + escaped + "\", \"" + kind + "\");"
             "} else {"
-            + std::string(isError ? "console.error" : "console.log") +
+            + string(isError ? "console.error" : "console.log") +
             "(\"" + escaped + "\");"
             "}";
 
@@ -38,6 +38,4 @@ extern "C" {
     void RunDumblangScript(const char* script) {
 
     }
-
-
 }

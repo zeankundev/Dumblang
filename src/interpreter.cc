@@ -31,3 +31,52 @@ Itpr::Tokens Itpr::Tokenize(const string& line) {
         }
     }
 }
+
+struct Parser {
+    Itpr::Tokens tokens;
+    size_t i = 0;
+
+    string peek() const {
+        return i < tokens.size() ? tokens[i]: string();
+    }
+
+    double multplicative() {
+        double l = unary();
+        while (peek() == "*" || peek() == "/" || peek() == "%") {
+            string op = tokens[i++];
+            double r = unary();
+            if (op == "*") {
+                l *= r;
+            } else if (op == "%") {
+                l = fmod(l, r);
+            } else {
+                if (r == 0) throw runtime_error("Cannot divide by zero");
+                l /= r;
+            }
+        }
+        return l;
+    }
+
+    double additive() {}
+
+    double comparison() {
+
+    }
+
+    double primary() {
+        if (i >= tokens.size()) throw runtime_error("Unexpected end of expression");
+        string token = tokens[i++];
+
+        if (token == "(") {
+
+        }
+    }
+
+    double unary() {
+        if (peek() == "-") {
+            i++;
+            return -unary();
+        }
+
+    }
+};

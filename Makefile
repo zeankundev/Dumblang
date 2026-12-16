@@ -9,6 +9,7 @@ EMXXFLAGS ?= -O2
 TARGET := build/dumblang
 WASM_DIR := build/wasm
 WASM_SOURCE := src/wasm.cc
+WEB_FILES := index.html app.js
 WASM_APP := $(WASM_DIR)/dumblang.js
 WASM_HELLO_SOURCE := $(WASM_DIR)/hello.cpp
 WASM_HELLO := $(WASM_DIR)/hello.js
@@ -29,11 +30,17 @@ build/%.o: src/%.cc Makefile
 
 -include $(OBJECTS:.o=.d)
 
-wasm: $(WASM_APP) $(WASM_APP:.js=.wasm)
+wasm: $(WASM_APP) $(WASM_APP:.js=.wasm) $(addprefix $(WASM_DIR)/,$(WEB_FILES))
 
-$(WASM_APP) $(WASM_APP:.js=.wasm) &: $(WASM_SOURCE) include/interpreter.hh Makefile
+$(WASM_DIR)/%: web/%
 	mkdir -p $(@D)
-	$(EMXX) $(CPPFLAGS) $(EMXXFLAGS) --no-entry $< -o $(WASM_APP)
+	cp $< $@
+
+$(WASM_APP) $(WASM_APP:.js=.wasm) &: $(WASM_SOURCE) src/interpreter.cc include/interpreter.hh Makefile
+	mkdir -p $(@D)
+	$(EMXX) $(CPPFLAGS) $(EMXXFLAGS) -std=c++20 -fexceptions --no-entry \
+		-sMODULARIZE=1 -sEXPORT_NAME=createDumblang -sEXPORTED_RUNTIME_METHODS=ccall \
+		$(filter %.cc,$^) -o $(WASM_APP)
 
 wasm-hello: $(WASM_HELLO) $(WASM_HELLO:.js=.wasm)
 

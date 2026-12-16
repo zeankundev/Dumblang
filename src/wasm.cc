@@ -1,41 +1,20 @@
-// Helper for WASM
 #include <emscripten.h>
+#include <exception>
+#include <sstream>
 #include "interpreter.hh"
-#include <string>
 
-using namespace std;
-
-extern "C" {
-    void EmitToJavascript(const string& text, bool isError) {
-        string escaped;
-        escaped.reserve(text.size() + 16);
-        for (char c : text) {
-            switch (c) {
-                case '\\': escaped += "\\\\"; break;
-                case '"':  escaped += "\\\""; break;
-                case '\n': escaped += "\\n";  break;
-                case '\r': escaped += "\\r";  break;
-                case '\t': escaped += "\\t";  break;
-                default:   escaped += c;      break;
-            }
+extern "C" EMSCRIPTEN_KEEPALIVE int RunDumblangScript(const char* script) {
+    try {
+        std::istringstream input(script);
+        Interpreter::Program program;
+        std::string line;
+        while (std::getline(input, line)) {
+            program.push_back(Interpreter::Tokenize(line));
         }
-
-        const char* kind = isError ? "error" : "stdout";
-        string js =
-            "if (typeof window !== 'undefined' && typeof window.onDumblangOutput === 'function') {"
-            "  window.onDumblangOutput(\"" + escaped + "\", \"" + kind + "\");"
-            "} else if (typeof Module !== 'undefined' && typeof Module.onDumblangOutput === 'function') {"
-            "  Module.onDumblangOutput(\"" + escaped + "\", \"" + kind + "\");"
-            "} else {"
-            + string(isError ? "console.error" : "console.log") +
-            "(\"" + escaped + "\");"
-            "}";
-
-        emscripten_run_script(js.c_str());
-    }
-    // This has to be a multiline, JavaScript will pass these values from a <textarea> element
-    EMSCRIPTEN_KEEPALIVE
-    void RunDumblangScript(const char* script) {
-
+        Interpreter::RunProgram(program, false);
+        return 0;
+    } catch (const std::exception&) {
+        // RunProgram reports interpreter errors on stderr.
+        return 1;
     }
 }

@@ -137,5 +137,65 @@ void ExpectEnd (const Itpr::Program& prog, size_t p, const string& word) {
 }
 
 string Itpr::RunBlock(const Program& prog, size_t& counter, bool exec) {
-    
+    while (counter < prog.size()) {
+        const Tokens& token = prog[counter];
+        if (token.empty()) {
+            ++counter;
+            continue;
+        }
+
+        const string& kw = token[0];
+        if (kw == "end" || kw == "else") return kw;
+
+        currentLine = counter + 1;
+
+        if (kw == "var" || (token.size() > 1 && token[1] == "=")) {
+            size_t n = (kw == "var") ? 1 : 0;
+            if (token.size() < n + 3 || token[n + 1] != "=") throw runtime_error("Bad variable assignment");
+            double v = exec ? EvaluateRange(token, n + 2, token.size()) : 0.0;
+            if (exec) variables[token[n]] = v;
+            ++counter;
+        }
+
+        else if (kw == "print") {
+            if (exec) {
+                if (token.size() < 2) throw runtime_error("print needs a value");
+                if (token[1][0] == '"') cout << token[1].substr(1);
+                else                cout << EvaluateRange(token, 1, token.size());
+                cout << '\n';
+            }
+            ++counter;
+        }
+
+        else if (kw == "for") {
+            auto toInt = find(token.begin(), token.end(), string("to"));
+            if (token.size() < 6 || token[2] != "=" || toInt == token.end()) throw runtime_error("Bad 'for' statement");
+            size_t toIdx = toInt - token.begin();
+            string name = token[1];
+
+            double from = 0, to = 0;
+
+            if (exec) {
+                from = EvaluateRange(token, 3, toIdx);
+                to = EvaluateRange(token, toIdx + 1, token.size());
+            }
+
+            size_t bodyStart = counter + 1, p = bodyStart;
+            bool ran = false;
+            if (exec) {
+                for (double i = from; i <= to; i++) {
+                    variables[name] = i;
+                    p = bodyStart;
+                    RunBlock(prog, p, true);
+                    ran = true;
+                }
+            }
+            if (!ran) {
+                p = bodyStart;
+                RunBlock(prog, p, false);
+            }
+            ExpectEnd(prog, p, "for");
+            counter = p + 1;
+        }
+    }
 }

@@ -1,9 +1,52 @@
 // REPL/direct file executor
 #include <string>
+#include <vector>
+#include <iostream>
+#include <fstream>
+#include "interpreter.hh"
 
 using namespace std;
 
-int main(int argc, char** argv) {
-    bool isOnReplMode = false;
+bool HasFlag(const vector<string_view>& args, string_view flag) {
+    return std::find(args.begin(), args.end(), flag) != args.end();
+}
+
+bool NeedsMoreInput(const Interpreter::Program& prog);
+
+void StartInReplMode() {
+    Interpreter::Program pending;
+    string line;
+
+    cout << "Dumblang, a shitty and dumb language" << endl;
+    cout << "(c) 2027 zeankun." << endl;
+    cout << "" << endl;
+
+    while (true) {
+        cout << (pending.empty() ? "repl > ": "... ");
+        if (!getline(cin, line)) {
+            cout << '\n';
+            break;
+        }
+        if (pending.empty() && (line == "/quit" || line == "/q")) break;
+        if (line.empty() && pending.empty()) continue;
+        pending.push_back(Interpreter::Tokenize(line));
+        if (NeedsMoreInput(pending)) continue;
+
+        Interpreter::RunProgram(pending, true);
+    }
+}
+
+void StartParsingTypicalCodeFile(ifstream& file) {
+    Interpreter::Program prog;
+    string line;
+    while (getline(file, line)) {
+        prog.push_back(Interpreter::Tokenize(line));
+    }
+    Interpreter::RunProgram(prog, false);
+}
+
+int main(int argc, char* argv[]) {
+    vector<string_view> args(argv + 1, argv + argc);
+    
     return 0;
 }

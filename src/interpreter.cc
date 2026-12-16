@@ -217,3 +217,16 @@ string Itpr::RunBlock(const Program& prog, size_t& counter, bool exec) {
     }
     return "";
 }
+
+void Itpr::RunProgram(Program& prog, bool isRepl) {
+    size_t counter = 0;
+    try {
+        string stop = Interpreter::RunBlock(prog, counter, true);
+        if (counter < prog.size()) throw runtime_error("Unexpected " + stop + " with no matching block");
+        if (isRepl) prog.clear();
+    } catch (const exception& e) {
+        cerr << "Error on line " << currentLine << ":" << e.what() << '\n';
+        if (isRepl) prog.clear();
+        else throw;
+    }
+}

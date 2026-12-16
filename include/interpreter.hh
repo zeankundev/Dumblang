@@ -12,7 +12,8 @@ class Interpreter {
         using Tokens = vector<string>;
         using Program = vector<Tokens>;
 
-        Tokens Tokenize(const string& line);
-        string RunBlock(const Program& prog, size_t& counter, bool exec);
+        static Tokens Tokenize(const string& line);
+        static string RunBlock(const Program& prog, size_t& counter, bool exec);
+        static void RunProgram(Program& prog, bool isRepl);
 };
 #endif

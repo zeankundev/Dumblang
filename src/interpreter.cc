@@ -197,5 +197,23 @@ string Itpr::RunBlock(const Program& prog, size_t& counter, bool exec) {
             ExpectEnd(prog, p, "for");
             counter = p + 1;
         }
+
+        else if (kw == "if") {
+            bool cond = exec && (EvaluateRange(token, 1, token.size()) != 0);
+            size_t p = counter + 1;
+
+            RunBlock(prog, p, exec && cond);
+            if (p < prog.size() && prog[p][0] == "else") {
+                ++p;
+                RunBlock(prog, p, exec && !cond);
+            }
+            ExpectEnd(prog, p, "if");
+            counter = p + 1;
+        }
+
+        else {
+            throw runtime_error("Unknown statement: " + kw);
+        }
     }
+    return "";
 }

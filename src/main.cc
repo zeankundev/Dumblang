@@ -48,5 +48,31 @@ void StartParsingTypicalCodeFile(ifstream& file) {
 int main(int argc, char* argv[]) {
     vector<string_view> args(argv + 1, argv + argc);
     
+    if (HasFlag(args, "--repl")) {
+        StartInReplMode();
+    }
+
+    string_view filePath;
+    for (string_view arg : args) {
+        if (!arg.starts_with('-')) {
+            filePath = arg;
+            break;
+        }
+    }
+
+    if (!filePath.empty()) {
+        ifstream file{string(filePath)};
+        if (!file) {
+            cerr << "Cannot open " << filePath << '\n';
+            return 1;
+        }
+        try {
+            StartParsingTypicalCodeFile(file);
+        } catch (const exception&) {
+            return 1;
+        } return 0;
+    }
+
+    StartInReplMode();
     return 0;
 }

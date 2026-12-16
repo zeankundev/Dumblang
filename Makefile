@@ -1,13 +1,18 @@
 CC ?= cc
 CFLAGS ?= -Wall -Wextra -std=c11 -O2
 CPPFLAGS += -Iinclude
+EMXX ?= em++
+EMXXFLAGS ?= -O2
 
 TARGET := build/app
 SOURCES := $(wildcard src/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 HEADERS := $(wildcard include/*.h)
+WASM_DIR := build/wasm
+WASM_HELLO_SOURCE := $(WASM_DIR)/hello.cpp
+WASM_HELLO := $(WASM_DIR)/hello.js
 
-.PHONY: all clean
+.PHONY: all clean wasm wasm-hello
 
 ifeq ($(strip $(SOURCES)),)
 all:
@@ -22,6 +27,17 @@ build/%.o: src/%.c $(HEADERS)
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 endif
+
+wasm: wasm-hello
+
+wasm-hello: $(WASM_HELLO)
+
+$(WASM_HELLO_SOURCE):
+	mkdir -p $(@D)
+	printf '%s\n' '#include <iostream>' 'int main() { std::cout << "Hello, WebAssembly!" << std::endl; }' > $@
+
+$(WASM_HELLO): $(WASM_HELLO_SOURCE)
+	$(EMXX) $(EMXXFLAGS) $< -o $@
 
 clean:
 	rm -rf build

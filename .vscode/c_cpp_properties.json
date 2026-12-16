@@ -4,8 +4,8 @@
             "name": "Emscripten",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/path/to/emsdk/upstream/emscripten/cache/sysroot/include/**",
-                "/path/to/emsdk/upstream/emscripten/system/include/**"
+                "/home/zean/emsdk/upstream/emscripten/cache/sysroot/include/**",
+                "/home/zean/emsdk/upstream/emscripten/system/include/**"
             ],
             "defines": [
                 "__EMSCRIPTEN__"

@@ -226,7 +226,7 @@ void Itpr::RunProgram(Program& prog, bool isRepl) {
         if (counter < prog.size()) throw runtime_error("Unexpected " + stop + " with no matching block");
         if (isRepl) prog.clear();
     } catch (const exception& e) {
-        cerr << "Error on line " << currentLine << ":" << e.what() << '\n';
+        cerr << "Error on line " << currentLine << ": " << e.what() << '\n';
         if (isRepl) prog.clear();
         else throw;
     }

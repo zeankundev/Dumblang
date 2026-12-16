@@ -1,16 +1,18 @@
+# AI did write the makefiles, I suck at making makefiles. But I do write the C++ code ;)
+
 CC ?= cc
 CFLAGS ?= -Wall -Wextra -std=c11 -O2
 CPPFLAGS += -Iinclude
 EMXX ?= em++
 EMXXFLAGS ?= -O2
 
-TARGET := build/app
+TARGET := build/dumblang
 SOURCES := $(wildcard src/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 HEADERS := $(wildcard include/*.h)
 WASM_DIR := build/wasm
-WASM_HELLO_SOURCE := $(WASM_DIR)/hello.cpp
-WASM_HELLO := $(WASM_DIR)/hello.js
+WASM_SOURCE := src/wasm.cc
+WASM_APP := $(WASM_DIR)/dumblang.js
 
 .PHONY: all clean wasm wasm-hello
 
@@ -28,7 +30,11 @@ build/%.o: src/%.c $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 endif
 
-wasm: wasm-hello
+wasm: $(WASM_APP)
+
+$(WASM_APP): $(WASM_SOURCE)
+	mkdir -p $(@D)
+	$(EMXX) $(CPPFLAGS) $(EMXXFLAGS) --no-entry $< -o $@
 
 wasm-hello: $(WASM_HELLO)
 

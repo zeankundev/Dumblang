@@ -1,49 +1,48 @@
 # AI did write the makefiles, I suck at making makefiles. But I do write the C++ code ;)
 
-CC ?= cc
-CFLAGS ?= -Wall -Wextra -std=c11 -O2
+CXX ?= c++
+CXXFLAGS ?= -Wall -Wextra -std=c++20 -O2
 CPPFLAGS += -Iinclude
 EMXX ?= em++
 EMXXFLAGS ?= -O2
 
 TARGET := build/dumblang
-SOURCES := $(wildcard src/*.c)
-OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
-HEADERS := $(wildcard include/*.h)
 WASM_DIR := build/wasm
 WASM_SOURCE := src/wasm.cc
 WASM_APP := $(WASM_DIR)/dumblang.js
+WASM_HELLO_SOURCE := $(WASM_DIR)/hello.cpp
+WASM_HELLO := $(WASM_DIR)/hello.js
+SOURCES := $(filter-out $(WASM_SOURCE),$(wildcard src/*.cc))
+OBJECTS := $(patsubst src/%.cc,build/%.o,$(SOURCES))
 
 .PHONY: all clean wasm wasm-hello
 
-ifeq ($(strip $(SOURCES)),)
-all:
-	@echo "No C source files found in src/; nothing to build."
-else
 all: $(TARGET)
 
-$(TARGET): $(OBJECTS)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+# Relink when sources are removed as well as when objects change.
+$(TARGET): $(OBJECTS) src Makefile
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $(OBJECTS) $(LDLIBS)
 
-build/%.o: src/%.c $(HEADERS)
+build/%.o: src/%.cc Makefile
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
-endif
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
-wasm: $(WASM_APP)
+-include $(OBJECTS:.o=.d)
 
-$(WASM_APP): $(WASM_SOURCE)
+wasm: $(WASM_APP) $(WASM_APP:.js=.wasm)
+
+$(WASM_APP) $(WASM_APP:.js=.wasm) &: $(WASM_SOURCE) include/interpreter.hh Makefile
 	mkdir -p $(@D)
-	$(EMXX) $(CPPFLAGS) $(EMXXFLAGS) --no-entry $< -o $@
+	$(EMXX) $(CPPFLAGS) $(EMXXFLAGS) --no-entry $< -o $(WASM_APP)
 
-wasm-hello: $(WASM_HELLO)
+wasm-hello: $(WASM_HELLO) $(WASM_HELLO:.js=.wasm)
 
 $(WASM_HELLO_SOURCE):
 	mkdir -p $(@D)
 	printf '%s\n' '#include <iostream>' 'int main() { std::cout << "Hello, WebAssembly!" << std::endl; }' > $@
 
-$(WASM_HELLO): $(WASM_HELLO_SOURCE)
-	$(EMXX) $(EMXXFLAGS) $< -o $@
+$(WASM_HELLO) $(WASM_HELLO:.js=.wasm) &: $(WASM_HELLO_SOURCE) Makefile
+	$(EMXX) $(EMXXFLAGS) $< -o $(WASM_HELLO)
 
 clean:
 	rm -rf build

@@ -33,6 +33,7 @@ Itpr::Tokens Itpr::Tokenize(const string& line) {
             out.push_back(w);
         }
     }
+    return out;
 }
 
 struct Parser {
